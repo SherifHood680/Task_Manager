@@ -1,0 +1,61 @@
+/**
+ * Sample tasks for first-time users — pre-populates the app so it doesn't
+ * feel empty and immediately demonstrates all features visually.
+ */
+export const SAMPLE_TASKS = [
+    {
+        id: 'sample-1',
+        title: 'Review Q1 project proposal',
+        description: 'Go through the deck, add comments, and send feedback to the team before EOD.',
+        category: 'work',
+        priority: 'high',
+        status: 'active',
+        dueDate: (() => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().split('T')[0]; })(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+    },
+    {
+        id: 'sample-2',
+        title: 'Complete React keyboard shortcuts module',
+        description: 'Implement useKeyboardShortcuts hook and wire it up to the main app.',
+        category: 'learning',
+        priority: 'medium',
+        status: 'completed',
+        dueDate: null,
+        createdAt: new Date(Date.now() - 86400000).toISOString(),
+        updatedAt: new Date().toISOString(),
+    },
+    {
+        id: 'sample-3',
+        title: 'Buy groceries for the week',
+        description: 'Milk, eggs, bread, avocados, chicken breast, and spinach.',
+        category: 'shopping',
+        priority: 'medium',
+        status: 'active',
+        dueDate: (() => { const d = new Date(); d.setDate(d.getDate() + 2); return d.toISOString().split('T')[0]; })(),
+        createdAt: new Date(Date.now() - 3600000).toISOString(),
+        updatedAt: new Date(Date.now() - 3600000).toISOString(),
+    },
+    {
+        id: 'sample-4',
+        title: 'Morning workout — legs day',
+        description: '3×10 squats, 4×12 lunges, 3×15 calf raises. Stretch for 10 minutes after.',
+        category: 'health',
+        priority: 'low',
+        status: 'active',
+        dueDate: new Date().toISOString().split('T')[0],
+        createdAt: new Date(Date.now() - 7200000).toISOString(),
+        updatedAt: new Date(Date.now() - 7200000).toISOString(),
+    },
+    {
+        id: 'sample-5',
+        title: 'Submit timesheet',
+        description: 'Log all hours for the past two weeks in the HR portal.',
+        category: 'work',
+        priority: 'high',
+        status: 'active',
+        dueDate: (() => { const d = new Date(); d.setDate(d.getDate() - 1); return d.toISOString().split('T')[0]; })(),
+        createdAt: new Date(Date.now() - 172800000).toISOString(),
+        updatedAt: new Date(Date.now() - 172800000).toISOString(),
+    },
+];
