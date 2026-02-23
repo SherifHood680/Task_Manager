@@ -1,16 +1,60 @@
-# React + Vite
+# TaskMaster - Advanced Task Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+TaskMaster is a powerful, modern task management application built with **React 19**, **Vite**, and **Tailwind CSS**. It features a highly interactive drag-and-drop interface, multiple views (List, Matrix, Calendar), analytics, and productivity tools like a Pomodoro Timer.
 
-Currently, two official plugins are available:
+## ✨ Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **📊 Productivity Analytics**: Visualize your performance and task completion trends.
+- **🎯 Eisenhower Matrix**: Categorize tasks by urgency and importance to focus on what matters.
+- **📅 Calendar View**: Manage your schedule with a monthly task overview.
+- **🏗️ Multi-Profile Support**: Keep your Work, Personal, and Side-projects separate.
+- **⏱️ Pomodoro Timer**: Integrated focus timer to boost productivity.
+- **🔄 Drag & Drop**: Intuitive task reorganization using `@dnd-kit`.
+- **🌙 Dynamic Themes**: Modern, high-performance UI with customizable themes.
+- **🔔 Smart Notifications**: Browser notifications for upcoming and overdue tasks.
+- **⌨️ Keyboard Shortcuts**: Power-user friendly controls for rapid management.
+- **📱 PWA Ready**: Install as a standalone application on your device.
 
-## React Compiler
+## 🚀 Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Prerequisites
 
-## Expanding the ESLint configuration
+- [Node.js](https://nodejs.org/) (v18 or higher recommended)
+- [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Installation
+
+1. Clone the repository
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/Task_Manager.git
+   cd Task_Manager
+   ```
+
+2. Install dependencies
+   ```bash
+   npm install
+   ```
+
+3. Start development server
+   ```bash
+   npm run dev
+   ```
+
+4. Build for production
+   ```bash
+   npm run build
+   ```
+
+## 🛠️ Tech Stack
+
+- **Framework**: React 19
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS
+- **Icons**: Lucide React
+- **Drag & Drop**: @dnd-kit
+- **State Management**: React Hooks & LocalStorage
+- **Offline Support**: Vite PWA Plugin
+
+## 📄 License
+
+This project is licensed under the MIT License.
