@@ -1,18 +1,38 @@
 import { X, Check, Palette } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const THEMES = [
     { id: 'dark', name: 'Modern Dark', color: '#0d0f1a', accent: '#6366f1', desc: 'The classic pro look' },
     { id: 'light', name: 'Modern Light', color: '#f1f3f9', accent: '#4f52d3', desc: 'Clean and readable' },
+    { id: 'pure-black', name: 'Pure Black', color: '#000000', accent: '#ffffff', desc: 'True OLED monochrome' },
+    { id: 'pure-white', name: 'Pure White', color: '#ffffff', accent: '#000000', desc: 'Clean paper-white minimal' },
     { id: 'midnight', name: 'Midnight Bloom', color: '#050510', accent: '#a855f7', desc: 'Deep cosmic purple' },
     { id: 'forest', name: 'Forest Whisper', color: '#0b110b', accent: '#22c55e', desc: 'Soothing nature shades' },
     { id: 'cyberpunk', name: 'Cyberpunk', color: '#000000', accent: '#f0ed17', desc: 'High-energy retro neon' },
-    { id: 'glass', name: 'Frost Glass', color: '#e2e8f0', accent: '#3b82f6', desc: 'Blur & semi-transparency' },
+    { id: 'glass', name: 'Frost Glass', color: '#090a16', accent: '#3b82f6', desc: 'Frosted blur & opacity' },
+    { id: 'aura', name: 'Aura Glow', color: '#04010a', accent: '#d946ef', desc: 'Cyberpunk fuchsia & violet' },
+    { id: 'notion-light', name: 'Notion Light', color: '#ffffff', accent: '#2383e2', desc: 'Warm ivory minimalist' },
+    { id: 'notion-dark', name: 'Notion Dark', color: '#191919', accent: '#2eaadc', desc: 'Sleek dark mode' },
 ];
 
 export default function ThemeSelector({ currentTheme, onSelect, onClose }) {
     return (
-        <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-            <div className="modal" style={{ maxWidth: '440px' }}>
+        <motion.div
+            className="modal-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+        >
+            <motion.div
+                className="modal"
+                initial={{ opacity: 0, scale: 0.92, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+                style={{ maxWidth: '440px' }}
+            >
                 <div className="modal-header">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         <div style={{
@@ -85,7 +105,7 @@ export default function ThemeSelector({ currentTheme, onSelect, onClose }) {
                         </button>
                     ))}
                 </div>
-            </div>
-        </div>
+            </motion.div>
+        </motion.div>
     );
 }

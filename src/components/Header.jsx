@@ -1,5 +1,6 @@
-import { CheckSquare, Zap, BarChart3, AlertTriangle, LayoutGrid, List, Download, Keyboard, SquareMousePointer, Bell, BellOff, BarChart2, Coffee, Upload, Grid3X3, Calendar, Palette, LogOut, Users, ChevronDown } from 'lucide-react';
+import { CheckSquare, Zap, BarChart3, AlertTriangle, LayoutGrid, List, Download, Keyboard, SquareMousePointer, Bell, BellOff, BarChart2, Coffee, Upload, Grid3X3, Calendar, Palette, LogOut, Users, ChevronDown, FileText } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { getInitials } from '../hooks/useProfiles';
 import { getStats } from '../utils/taskHelpers';
 
@@ -41,7 +42,11 @@ export default function Header({
     }, [profileOpen]);
 
     return (
-        <header style={{
+        <motion.header 
+            initial={{ y: -100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+            style={{
             background: isDark
                 ? 'linear-gradient(180deg, rgba(13,15,26,0.98) 0%, rgba(13,15,26,0.8) 100%)'
                 : 'linear-gradient(180deg, rgba(241,243,249,0.98) 0%, rgba(241,243,249,0.8) 100%)',
@@ -122,6 +127,7 @@ export default function Header({
                                 { val: 'list', Icon: List, label: 'List view' },
                                 { val: 'matrix', Icon: Grid3X3, label: 'Matrix view' },
                                 { val: 'calendar', Icon: Calendar, label: 'Calendar view' },
+                                { val: 'notes', Icon: FileText, label: 'Smart notes' },
                             ].map(({ val, Icon, label }, i, arr) => (
                                 <button
                                     key={val}
@@ -327,7 +333,7 @@ export default function Header({
                     </div>
                 )}
             </div>
-        </header>
+        </motion.header>
     );
 }
 

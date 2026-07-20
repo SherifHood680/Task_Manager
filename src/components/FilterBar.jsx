@@ -1,4 +1,6 @@
+import { useMemo } from 'react';
 import { Search, X, SlidersHorizontal } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { CATEGORIES, PRIORITIES, STATUS_FILTERS, SORT_OPTIONS } from '../constants';
 import { filterTasks } from '../utils/taskHelpers';
 
@@ -34,12 +36,20 @@ export default function FilterBar({ filters, onFiltersChange, allTasks = [], sea
     const { status, category, priority, search, sortBy } = filters;
     const { statusCounts, priorityCounts, categoryCounts } = useFilterCounts(allTasks, filters);
 
+    const allTags = useMemo(() => {
+        const tagsSet = new Set();
+        allTasks.forEach((t) => {
+            (t.tags || []).forEach((tag) => tagsSet.add(tag));
+        });
+        return Array.from(tagsSet);
+    }, [allTasks]);
+
     const update = (key, val) => onFiltersChange({ ...filters, [key]: val });
 
-    const hasActiveFilters = status !== 'all' || category !== 'all' || priority !== 'all' || search.trim();
+    const hasActiveFilters = status !== 'all' || category !== 'all' || priority !== 'all' || (filters.tag && filters.tag !== 'all') || search.trim();
 
     const clearAll = () =>
-        onFiltersChange({ status: 'all', category: 'all', priority: 'all', search: '', sortBy: 'createdAt_desc' });
+        onFiltersChange({ status: 'all', category: 'all', priority: 'all', tag: 'all', search: '', sortBy: 'createdAt_desc' });
 
     return (
         <div style={{
@@ -96,6 +106,7 @@ export default function FilterBar({ filters, onFiltersChange, allTasks = [], sea
                         active={status === s.value}
                         onClick={() => update('status', s.value)}
                         count={statusCounts[s.value]}
+                        layoutId="status-pill-indicator"
                     >
                         {s.label}
                     </PillButton>
@@ -104,7 +115,7 @@ export default function FilterBar({ filters, onFiltersChange, allTasks = [], sea
 
             {/* Priority */}
             <FilterRow label="Priority">
-                <PillButton id="priority-filter-all" active={priority === 'all'} onClick={() => update('priority', 'all')} count={priorityCounts.all}>
+                <PillButton id="priority-filter-all" active={priority === 'all'} onClick={() => update('priority', 'all')} count={priorityCounts.all} layoutId="priority-pill-indicator">
                     All
                 </PillButton>
                 {PRIORITIES.map((p) => (
@@ -114,8 +125,7 @@ export default function FilterBar({ filters, onFiltersChange, allTasks = [], sea
                         active={priority === p.value}
                         onClick={() => update('priority', p.value)}
                         count={priorityCounts[p.value]}
-                        accentColor={priority === p.value ? p.color : undefined}
-                        accentBg={priority === p.value ? p.bg : undefined}
+                        layoutId="priority-pill-indicator"
                     >
                         <span style={{ display: 'inline-block', width: '7px', height: '7px', borderRadius: '50%', background: p.color, marginRight: '4px' }} />
                         {p.label}
@@ -125,7 +135,7 @@ export default function FilterBar({ filters, onFiltersChange, allTasks = [], sea
 
             {/* Category */}
             <FilterRow label="Category">
-                <PillButton id="category-filter-all" active={category === 'all'} onClick={() => update('category', 'all')} count={categoryCounts.all}>
+                <PillButton id="category-filter-all" active={category === 'all'} onClick={() => update('category', 'all')} count={categoryCounts.all} layoutId="category-pill-indicator">
                     All
                 </PillButton>
                 {CATEGORIES.map((cat) => (
@@ -135,13 +145,36 @@ export default function FilterBar({ filters, onFiltersChange, allTasks = [], sea
                         active={category === cat.value}
                         onClick={() => update('category', cat.value)}
                         count={categoryCounts[cat.value]}
-                        accentColor={category === cat.value ? cat.color : undefined}
+                        layoutId="category-pill-indicator"
                     >
                         <span style={{ marginRight: '4px' }}>{cat.emoji}</span>
                         {cat.label}
                     </PillButton>
                 ))}
             </FilterRow>
+
+            {/* Tags */}
+            {allTags.length > 0 && (
+                <FilterRow label="Tag">
+                    <PillButton
+                        id="tag-filter-all"
+                        active={!filters.tag || filters.tag === 'all'}
+                        onClick={() => update('tag', 'all')}
+                    >
+                        All
+                    </PillButton>
+                    {allTags.map((tag) => (
+                        <PillButton
+                            key={tag}
+                            id={`tag-filter-${tag}`}
+                            active={filters.tag === tag}
+                            onClick={() => update('tag', tag)}
+                        >
+                            #{tag}
+                        </PillButton>
+                    ))}
+                </FilterRow>
+            )}
 
             {hasActiveFilters && (
                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -182,7 +215,7 @@ function FilterRow({ label, children }) {
     );
 }
 
-function PillButton({ id, active, onClick, children, count }) {
+function PillButton({ id, active, onClick, children, count, layoutId }) {
     return (
         <button
             id={id}
@@ -194,28 +227,46 @@ function PillButton({ id, active, onClick, children, count }) {
                 height: '28px',
                 borderRadius: '8px',
                 fontSize: '13px',
-                fontWeight: 500
+                fontWeight: 500,
+                position: 'relative' // Needed for absolute active background
             }}
         >
-            {children}
-            {count !== undefined && (
-                <span style={{
-                    marginLeft: '6px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    minWidth: '20px',
-                    height: '18px',
-                    padding: '0 4px',
-                    borderRadius: '6px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    background: active ? 'rgba(255,255,255,0.2)' : 'var(--color-surface-2)',
-                    color: active ? '#fff' : 'var(--color-text-muted)',
-                }}>
-                    {count}
-                </span>
+            {active && (
+                <motion.div
+                    layoutId={layoutId}
+                    className="pill-active-bg"
+                    style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'var(--color-accent-glow)',
+                        borderRadius: '8px',
+                        zIndex: 0
+                    }}
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
+                />
             )}
+            <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center' }}>
+                {children}
+                {count !== undefined && (
+                    <span style={{
+                        marginLeft: '6px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        minWidth: '20px',
+                        height: '18px',
+                        padding: '0 4px',
+                        borderRadius: '6px',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        background: active ? 'var(--color-accent)' : 'var(--color-surface-2)',
+                        color: active ? '#fff' : 'var(--color-text-muted)',
+                        transition: 'all 0.2s ease'
+                    }}>
+                        {count}
+                    </span>
+                )}
+            </span>
         </button>
     );
 }

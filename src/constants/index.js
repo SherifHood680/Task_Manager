@@ -41,7 +41,7 @@ export const RECURRING_OPTIONS = [
     { value: 'monthly', label: '🗓️ Every month' },
 ];
 
-// Default task shape (now includes subtasks + recurring)
+// Default task shape (now includes subtasks + recurring + tags + comments + attachments)
 export const DEFAULT_TASK = {
     title: '',
     description: '',
@@ -50,6 +50,9 @@ export const DEFAULT_TASK = {
     status: 'active',
     dueDate: null,
     subtasks: [],      // [{ id, text, done }]
+    tags: [],          // ['tag1', 'tag2']
+    comments: [],      // [{ id, text, author, createdAt }]
+    attachments: [],   // [{ id, name, type, size, content }]
     recurring: null,   // null | 'daily' | 'weekly' | 'monthly'
 };
 

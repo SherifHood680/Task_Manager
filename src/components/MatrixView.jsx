@@ -52,7 +52,7 @@ const QUADRANTS = [
     },
 ];
 
-function MiniCard({ task, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle }) {
+function MiniCard({ task, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle, onOpenDetail }) {
     const category = CATEGORIES.find((c) => c.value === task.category);
     const priority = PRIORITIES.find((p) => p.value === task.priority);
     const dueDateInfo = getDueDateInfo(task.dueDate);
@@ -100,11 +100,14 @@ function MiniCard({ task, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle
                 >
                     {isCompleted && <Check size={10} color="#fff" strokeWidth={3} />}
                 </button>
-                <span style={{
-                    fontSize: '13px', fontWeight: 500, color: 'var(--color-text)', flex: 1,
-                    textDecoration: isCompleted ? 'line-through' : 'none',
-                    lineHeight: 1.35,
-                }}>
+                <span 
+                    onClick={() => onOpenDetail?.(task)}
+                    style={{
+                        fontSize: '13px', fontWeight: 500, color: 'var(--color-text)', flex: 1,
+                        textDecoration: isCompleted ? 'line-through' : 'none',
+                        lineHeight: 1.35, cursor: 'pointer'
+                    }}
+                >
                     {task.title}
                 </span>
                 <div style={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
@@ -177,7 +180,7 @@ function MiniCard({ task, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle
     );
 }
 
-export default function MatrixView({ tasks, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle }) {
+export default function MatrixView({ tasks, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle, onOpenDetail }) {
     const activeTasks = tasks.filter((t) => t.status !== 'completed');
     const completedTasks = tasks.filter((t) => t.status === 'completed');
 
@@ -263,6 +266,7 @@ export default function MatrixView({ tasks, onToggle, onEdit, onDelete, onFocusT
                                             onDelete={onDelete}
                                             onFocusTask={onFocusTask}
                                             onTimerToggle={onTimerToggle}
+                                            onOpenDetail={onOpenDetail}
                                         />
                                     ))
                                 )}

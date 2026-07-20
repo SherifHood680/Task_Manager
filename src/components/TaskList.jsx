@@ -14,6 +14,7 @@ import {
     rectSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { AnimatePresence } from 'framer-motion';
 import TaskCard from './TaskCard';
 
 function SortableCard({ task, isManual, ...cardProps }) {
@@ -25,7 +26,7 @@ function SortableCard({ task, isManual, ...cardProps }) {
     );
 }
 
-export default function TaskList({ tasks, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle, view = 'grid', selectionMode, selectedIds, onSelect, isManualSort = false, onDragEnd }) {
+export default function TaskList({ tasks, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle, view = 'grid', selectionMode, selectedIds, onSelect, isManualSort = false, onDragEnd, onSubtaskToggle, onSubtaskAdd, onOpenDetail }) {
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
         useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -40,22 +41,28 @@ export default function TaskList({ tasks, onToggle, onEdit, onDelete, onFocusTas
             style={!isGrid ? { display: 'flex', flexDirection: 'column', gap: '10px' } : {}}
             role="list" aria-label="Task list"
         >
-            {tasks.map((task, i) => (
-                <div key={task.id} role="listitem" style={{ animationDelay: `${i * 20}ms` }}>
-                    <SortableCard
-                        task={task}
-                        isManual={isManualSort}
-                        onToggle={onToggle}
-                        onEdit={onEdit}
-                        onDelete={onDelete}
-                        onFocusTask={onFocusTask}
-                        onTimerToggle={onTimerToggle}
-                        selectionMode={selectionMode}
-                        selected={selectedIds?.has(task.id) ?? false}
-                        onSelect={onSelect}
-                    />
-                </div>
-            ))}
+            <AnimatePresence mode="popLayout">
+                {tasks.map((task, i) => (
+                    <div key={task.id} role="listitem">
+                        <SortableCard
+                            task={task}
+                            isManual={isManualSort}
+                            onToggle={onToggle}
+                            onEdit={onEdit}
+                            onDelete={onDelete}
+                            onFocusTask={onFocusTask}
+                            onTimerToggle={onTimerToggle}
+                            selectionMode={selectionMode}
+                            selected={selectedIds?.has(task.id) ?? false}
+                            onSelect={onSelect}
+                            index={i}
+                            onSubtaskToggle={onSubtaskToggle}
+                            onSubtaskAdd={onSubtaskAdd}
+                            onOpenDetail={onOpenDetail}
+                        />
+                    </div>
+                ))}
+            </AnimatePresence>
         </div>
     );
 

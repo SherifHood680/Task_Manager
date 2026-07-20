@@ -145,6 +145,169 @@
 }
 
 /* ═══════════════════════════════════════
+   FROST GLASS (Glassmorphism / Translucent)
+   ═══════════════════════════════════════ */
+[data-theme="glass"] {
+  --color-bg: #090a16;
+  --color-surface: rgba(18, 20, 38, 0.55);
+  --color-surface-2: rgba(255, 255, 255, 0.05);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-hover: rgba(59, 130, 246, 0.45);
+  --color-text: #f8fafc;
+  --color-text-muted: #94a3b8;
+  --color-accent: #3b82f6;
+  --color-accent-hover: #60a5fa;
+  --color-accent-glow: rgba(59, 130, 246, 0.25);
+  --color-low: #10b981;
+  --color-medium: #f59e0b;
+  --color-high: #ef4444;
+  --color-low-bg: rgba(16, 185, 129, 0.15);
+  --color-medium-bg: rgba(245, 158, 11, 0.15);
+  --color-high-bg: rgba(239, 68, 68, 0.15);
+  --shadow-card: 0 8px 32px 0 rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  --shadow-glow: 0 0 40px rgba(59, 130, 246, 0.2);
+  --bg-gradient-1: rgba(59, 130, 246, 0.18);
+  --bg-gradient-2: rgba(139, 92, 246, 0.12);
+  --bg-gradient-3: rgba(6, 182, 212, 0.1);
+}
+
+/* ═══════════════════════════════════════
+   AURA GLOW (Dark Cyberpunk Pink/Violet)
+   ═══════════════════════════════════════ */
+[data-theme="aura"] {
+  --color-bg: #04010a;
+  --color-surface: #0e0717;
+  --color-surface-2: #180d28;
+  --color-border: #2c1849;
+  --color-border-hover: #d946ef;
+  --color-text: #fdfaff;
+  --color-text-muted: #a698be;
+  --color-accent: #d946ef;
+  --color-accent-hover: #f472b6;
+  --color-accent-glow: rgba(217, 70, 239, 0.3);
+  --color-low: #06b6d4;
+  --color-medium: #fbbf24;
+  --color-high: #f43f5e;
+  --color-low-bg: rgba(6, 182, 212, 0.15);
+  --color-medium-bg: rgba(251, 191, 36, 0.15);
+  --color-high-bg: rgba(244, 63, 94, 0.15);
+  --shadow-card: 0 8px 32px rgba(217, 70, 239, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.02);
+  --shadow-glow: 0 0 40px rgba(217, 70, 239, 0.25);
+  --bg-gradient-1: rgba(217, 70, 239, 0.15);
+  --bg-gradient-2: rgba(99, 102, 241, 0.1);
+  --bg-gradient-3: rgba(139, 92, 246, 0.08);
+}
+
+/* ═══════════════════════════════════════
+   NOTION LIGHT
+   ═══════════════════════════════════════ */
+[data-theme="notion-light"] {
+  --color-bg: #ffffff;
+  --color-surface: #f7f7f5;
+  --color-surface-2: #efefed;
+  --color-border: #e9e9e6;
+  --color-border-hover: #dfdfdb;
+  --color-text: #37352f;
+  --color-text-muted: #787774;
+  --color-accent: #2383e2;
+  --color-accent-hover: #1a6ab7;
+  --color-accent-glow: rgba(35, 131, 226, 0.1);
+  --color-low: #0f7b4e;
+  --color-medium: #dfab01;
+  --color-high: #d44d47;
+  --color-low-bg: rgba(15, 123, 78, 0.1);
+  --color-medium-bg: rgba(223, 171, 1, 0.15);
+  --color-high-bg: rgba(212, 77, 71, 0.1);
+  --shadow-card: 0 1px 3px rgba(15, 15, 15, 0.1), 0 0 1px rgba(15, 15, 15, 0.1);
+  --shadow-glow: 0 0 30px rgba(35, 131, 226, 0.05);
+  --bg-gradient-1: rgba(35, 131, 226, 0.02);
+  --bg-gradient-2: rgba(35, 131, 226, 0.01);
+  --bg-gradient-3: rgba(15, 123, 78, 0.01);
+}
+
+/* ═══════════════════════════════════════
+   NOTION DARK
+   ═══════════════════════════════════════ */
+[data-theme="notion-dark"] {
+  --color-bg: #191919;
+  --color-surface: #202020;
+  --color-surface-2: #252525;
+  --color-border: #2f2f2f;
+  --color-border-hover: #3f3f3f;
+  --color-text: rgba(255, 255, 255, 0.9);
+  --color-text-muted: rgba(255, 255, 255, 0.45);
+  --color-accent: #2eaadc;
+  --color-accent-hover: #1c88b5;
+  --color-accent-glow: rgba(46, 170, 220, 0.15);
+  --color-low: #37b27a;
+  --color-medium: #e2b23a;
+  --color-high: #ff7369;
+  --color-low-bg: rgba(55, 178, 122, 0.12);
+  --color-medium-bg: rgba(226, 178, 58, 0.12);
+  --color-high-bg: rgba(255, 115, 105, 0.12);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 0 1px rgba(0, 0, 0, 0.4);
+  --shadow-glow: 0 0 30px rgba(46, 170, 220, 0.08);
+  --bg-gradient-1: rgba(46, 170, 220, 0.04);
+  --bg-gradient-2: rgba(46, 170, 220, 0.02);
+  --bg-gradient-3: rgba(55, 178, 122, 0.02);
+}
+
+/* ═══════════════════════════════════════
+   PURE BLACK (OLED Monochrome)
+   ═══════════════════════════════════════ */
+[data-theme="pure-black"] {
+  --color-bg: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-2: #111111;
+  --color-border: #1a1a1a;
+  --color-border-hover: #333333;
+  --color-text: #f0f0f0;
+  --color-text-muted: #666666;
+  --color-accent: #ffffff;
+  --color-accent-hover: #e0e0e0;
+  --color-accent-glow: rgba(255, 255, 255, 0.08);
+  --color-low: #888888;
+  --color-medium: #aaaaaa;
+  --color-high: #ffffff;
+  --color-low-bg: rgba(136, 136, 136, 0.08);
+  --color-medium-bg: rgba(170, 170, 170, 0.08);
+  --color-high-bg: rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 2px 12px rgba(255, 255, 255, 0.02), 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-glow: 0 0 20px rgba(255, 255, 255, 0.03);
+  --bg-gradient-1: rgba(255, 255, 255, 0.01);
+  --bg-gradient-2: rgba(255, 255, 255, 0.005);
+  --bg-gradient-3: rgba(255, 255, 255, 0.003);
+}
+
+/* ═══════════════════════════════════════
+   PURE WHITE (Paper Monochrome)
+   ═══════════════════════════════════════ */
+[data-theme="pure-white"] {
+  --color-bg: #ffffff;
+  --color-surface: #fafafa;
+  --color-surface-2: #f0f0f0;
+  --color-border: #e0e0e0;
+  --color-border-hover: #bdbdbd;
+  --color-text: #111111;
+  --color-text-muted: #777777;
+  --color-accent: #000000;
+  --color-accent-hover: #333333;
+  --color-accent-glow: rgba(0, 0, 0, 0.06);
+  --color-low: #999999;
+  --color-medium: #555555;
+  --color-high: #000000;
+  --color-low-bg: rgba(153, 153, 153, 0.08);
+  --color-medium-bg: rgba(85, 85, 85, 0.08);
+  --color-high-bg: rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.06), 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-glow: 0 0 20px rgba(0, 0, 0, 0.03);
+  --bg-gradient-1: rgba(0, 0, 0, 0.01);
+  --bg-gradient-2: rgba(0, 0, 0, 0.005);
+  --bg-gradient-3: rgba(0, 0, 0, 0.003);
+}
+
+
+/* ═══════════════════════════════════════
    TYPOGRAPHIC SCALE
    ═══════════════════════════════════════ */
 :root {
@@ -267,15 +430,58 @@
   border-radius: var(--radius);
   padding: 16px;
   box-shadow: var(--shadow-card);
-  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
   position: relative;
   overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .card:hover {
   border-color: var(--color-border-hover);
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2), var(--shadow-glow);
+}
+
+/* === DETAIL DRAWER & SLIDING ANIMATIONS === */
+.detail-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 500px;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.3), var(--shadow-glow);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.detail-drawer.open {
+  transform: translateX(0);
+}
+
+.detail-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(3px);
+  z-index: 95;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.detail-drawer-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .form-input,
@@ -406,6 +612,18 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+/* Smooth theme morphing — all interactive elements transition on theme change */
+body, .card, .btn, .filter-pill, .form-input, .form-select, .form-textarea,
+.modal, .modal-overlay, .detail-drawer, .custom-checkbox, header {
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+/* Themed text selection */
+::selection {
+  background: var(--color-accent);
+  color: var(--color-bg);
 }
 
 html {

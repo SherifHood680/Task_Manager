@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Check } from 'lucide-react';
 import { PRIORITIES } from '../constants';
 
-function MiniCard({ task, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle }) {
+function MiniCard({ task, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle, onOpenDetail }) {
     const priority = PRIORITIES.find((p) => p.value === task.priority);
     const isCompleted = task.status === 'completed';
     const isTimerRunning = !!task.timerStart;
@@ -36,12 +36,15 @@ function MiniCard({ task, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle
                 >
                     {isCompleted && <Check size={9} color="#fff" strokeWidth={4} />}
                 </button>
-                <span style={{
-                    fontWeight: 600, color: 'var(--color-text)', flex: 1,
-                    textDecoration: isCompleted ? 'line-through' : 'none',
-                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                    letterSpacing: '-0.01em'
-                }}>
+                <span 
+                    onClick={() => onOpenDetail?.(task)}
+                    style={{
+                        fontWeight: 600, color: 'var(--color-text)', flex: 1,
+                        textDecoration: isCompleted ? 'line-through' : 'none',
+                        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                        letterSpacing: '-0.01em', cursor: 'pointer'
+                    }}
+                >
                     {task.title}
                 </span>
             </div>
@@ -49,7 +52,7 @@ function MiniCard({ task, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle
     );
 }
 
-export default function CalendarView({ tasks, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle }) {
+export default function CalendarView({ tasks, onToggle, onEdit, onDelete, onFocusTask, onTimerToggle, onOpenDetail }) {
     const [currentDate, setCurrentDate] = useState(new Date());
 
     const year = currentDate.getFullYear();
@@ -196,6 +199,7 @@ export default function CalendarView({ tasks, onToggle, onEdit, onDelete, onFocu
                                         onDelete={onDelete}
                                         onFocusTask={onFocusTask}
                                         onTimerToggle={onTimerToggle}
+                                        onOpenDetail={onOpenDetail}
                                     />
                                 ))}
                             </div>

@@ -20,6 +20,9 @@ export function createTask(data) {
         status: 'active',
         dueDate: data.dueDate || null,
         subtasks: data.subtasks || [],
+        tags: data.tags || [],
+        comments: data.comments || [],
+        attachments: data.attachments || [],
         recurring: data.recurring || null,
         createdAt: now,
         updatedAt: now,
@@ -101,17 +104,19 @@ export function sortTasks(tasks, sortBy) {
 }
 
 /** Filter tasks by all active filters */
-export function filterTasks(tasks, { status, category, priority, search }) {
+export function filterTasks(tasks, { status, category, priority, tag, search }) {
     return tasks.filter((task) => {
         if (status !== 'all' && task.status !== status) return false;
         if (category !== 'all' && task.category !== category) return false;
         if (priority !== 'all' && task.priority !== priority) return false;
+        if (tag && tag !== 'all' && !(task.tags || []).includes(tag)) return false;
         if (search) {
             const q = search.toLowerCase();
             const inTitle = task.title.toLowerCase().includes(q);
             const inDesc = task.description.toLowerCase().includes(q);
             const inSubtasks = (task.subtasks || []).some((st) => st.text.toLowerCase().includes(q));
-            if (!inTitle && !inDesc && !inSubtasks) return false;
+            const inTags = (task.tags || []).some((t) => t.toLowerCase().includes(q));
+            if (!inTitle && !inDesc && !inSubtasks && !inTags) return false;
         }
         return true;
     });

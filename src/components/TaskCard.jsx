@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Pencil, Trash2, Check, Calendar, Clock, RefreshCw, Coffee, Play, Square } from 'lucide-react';
+import { Pencil, Trash2, Check, Calendar, Clock, RefreshCw, Coffee, Play, Square, MessageSquare, Paperclip, Plus, ChevronDown, ChevronUp } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { CATEGORIES, PRIORITIES } from '../constants';
 import { getDueDateInfo, formatDate } from '../utils/taskHelpers';
 import { fmtDuration, currentSessionMs } from '../utils/timeTracking';
@@ -9,7 +10,11 @@ export default function TaskCard({
     selectionMode, selected, onSelect,
     dragHandleProps,
     onFocusTask,
-    onTimerToggle,   // (task) => void — toggles start/stop
+    onTimerToggle,
+    onSubtaskToggle,
+    onSubtaskAdd,
+    onOpenDetail,
+    index = 0
 }) {
     const category = CATEGORIES.find((c) => c.value === task.category);
     const priority = PRIORITIES.find((p) => p.value === task.priority);
@@ -19,6 +24,10 @@ export default function TaskCard({
     const subtasks = task.subtasks || [];
     const subtaskDone = subtasks.filter((s) => s.done).length;
     const subtaskPct = subtasks.length ? Math.round((subtaskDone / subtasks.length) * 100) : 0;
+
+    const [expanded, setExpanded] = useState(false);
+    const [showInlineAdd, setShowInlineAdd] = useState(false);
+    const [inlineText, setInlineText] = useState('');
 
     // Live timer display — re-renders every second if running
     const [liveSec, setLiveSec] = useState(0);
@@ -37,9 +46,27 @@ export default function TaskCard({
     const timeLabel = fmtDuration(totalMs);
     const isTimerRunning = !!task.timerStart;
 
+    const handleInlineSubmit = (e) => {
+        e.preventDefault();
+        const text = inlineText.trim();
+        if (!text) return;
+        onSubtaskAdd?.(task.id, text);
+        setInlineText('');
+        setShowInlineAdd(false);
+    };
+
+    const displayedSubtasks = expanded ? subtasks : subtasks.slice(0, 2);
+
     return (
-        <article
-            className={`card animate-in ${isCompleted ? 'task-card-completed' : ''}`}
+        <motion.article
+            className={`card ${isCompleted ? 'task-card-completed' : ''}`}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.15 } }}
+            transition={{ duration: 0.3, delay: index * 0.04, ease: [0.4, 0, 0.2, 1] }}
+            whileHover={{ scale: 1.015, transition: { duration: 0.15 } }}
+            whileTap={{ scale: 0.985, transition: { duration: 0.1 } }}
+            layout
             style={{
                 borderLeft: `4px solid ${priority?.color || 'var(--color-border)'}`,
                 position: 'relative',
@@ -52,8 +79,6 @@ export default function TaskCard({
             onClick={selectionMode ? () => onSelect?.(task.id) : undefined}
             aria-label={`Task: ${task.title}${selected ? ' (selected)' : ''}`}
         >
-
-
             {/* Timer running pulse ring */}
             {isTimerRunning && (
                 <div style={{
@@ -123,6 +148,21 @@ export default function TaskCard({
                             {task.description}
                         </p>
                     )}
+
+                    {/* Tags */}
+                    {task.tags && task.tags.length > 0 && (
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' }}>
+                            {task.tags.map((t) => (
+                                <span key={t} style={{
+                                    fontSize: '10px', background: 'var(--color-surface-2)',
+                                    border: '1px solid var(--color-border)', padding: '1px 6px',
+                                    borderRadius: '4px', color: 'var(--color-text-muted)', fontWeight: 600
+                                }}>
+                                    #{t}
+                                </span>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Action buttons */}
@@ -152,6 +192,15 @@ export default function TaskCard({
                                 <Coffee size={13} />
                             </button>
                         )}
+                        {/* Comments Drawer Toggle */}
+                        <button
+                            className="btn btn-ghost btn-icon"
+                            onClick={(e) => { e.stopPropagation(); onOpenDetail?.(task); }}
+                            aria-label="View task details"
+                            style={{ width: '30px', height: '30px', color: 'var(--color-accent)' }}
+                        >
+                            <MessageSquare size={13} />
+                        </button>
                         <button
                             id={`edit-task-${task.id}`}
                             className="btn btn-ghost btn-icon"
@@ -176,7 +225,7 @@ export default function TaskCard({
 
             {/* Subtask progress */}
             {subtasks.length > 0 && (
-                <div style={{ marginTop: '10px' }}>
+                <div style={{ marginTop: '10px' }} onClick={(e) => e.stopPropagation()}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
                         <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>Subtasks</span>
                         <span style={{ fontSize: '11px', fontWeight: 600, color: subtaskPct === 100 ? 'var(--color-low)' : 'var(--color-text-muted)' }}>
@@ -186,17 +235,22 @@ export default function TaskCard({
                     <div className="subtask-progress">
                         <div className="subtask-progress-fill" style={{ width: `${subtaskPct}%` }} />
                     </div>
-                    <div style={{ marginTop: '6px' }}>
-                        {subtasks.slice(0, 2).map((st) => (
+                    <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                        {displayedSubtasks.map((st) => (
                             <div key={st.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 0' }}>
-                                <span style={{
-                                    width: '12px', height: '12px', borderRadius: '3px', flexShrink: 0,
-                                    border: `1.5px solid ${st.done ? '#6366f1' : 'var(--color-border-hover)'}`,
-                                    background: st.done ? '#6366f1' : 'transparent',
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                }}>
+                                <button
+                                    type="button"
+                                    onClick={() => onSubtaskToggle?.(task.id, st.id)}
+                                    style={{
+                                        width: '12px', height: '12px', borderRadius: '3px', flexShrink: 0,
+                                        border: `1.5px solid ${st.done ? '#6366f1' : 'var(--color-border-hover)'}`,
+                                        background: st.done ? '#6366f1' : 'transparent',
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                        cursor: 'pointer', padding: 0
+                                    }}
+                                >
                                     {st.done && <Check size={8} color="#fff" strokeWidth={3} />}
-                                </span>
+                                </button>
                                 <span style={{
                                     fontSize: '12px', color: st.done ? 'var(--color-text-muted)' : 'var(--color-text)',
                                     textDecoration: st.done ? 'line-through' : 'none',
@@ -206,10 +260,43 @@ export default function TaskCard({
                                 </span>
                             </div>
                         ))}
-                        {subtasks.length > 2 && (
-                            <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px', display: 'block' }}>
-                                +{subtasks.length - 2} more
-                            </span>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
+                            {subtasks.length > 2 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setExpanded(!expanded)}
+                                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '11px', color: 'var(--color-accent)', padding: 0, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '2px' }}
+                                >
+                                    {expanded ? (
+                                        <>Show less <ChevronUp size={12} /></>
+                                    ) : (
+                                        <>+{subtasks.length - 2} more <ChevronDown size={12} /></>
+                                    )}
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setShowInlineAdd(!showInlineAdd)}
+                                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '11px', color: 'var(--color-text-muted)', marginLeft: 'auto', padding: 0, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '2px' }}
+                            >
+                                <Plus size={11} /> Add Subtask
+                            </button>
+                        </div>
+                        {showInlineAdd && (
+                            <form onSubmit={handleInlineSubmit} style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
+                                <input
+                                    type="text"
+                                    className="form-input"
+                                    placeholder="Subtask name..."
+                                    value={inlineText}
+                                    onChange={(e) => setInlineText(e.target.value)}
+                                    style={{ height: '26px', padding: '0 8px', fontSize: '11px', flex: 1 }}
+                                    autoFocus
+                                />
+                                <button type="submit" className="btn btn-primary" style={{ padding: '0 10px', height: '26px', fontSize: '11px' }}>
+                                    Add
+                                </button>
+                            </form>
                         )}
                     </div>
                 </div>
@@ -229,6 +316,18 @@ export default function TaskCard({
                     )}
                     {task.recurring && (
                         <span className="badge-recurring"><RefreshCw size={9} />{task.recurring}</span>
+                    )}
+                    {/* Comments Badge */}
+                    {task.comments && task.comments.length > 0 && (
+                        <span className="badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
+                            <MessageSquare size={10} /> {task.comments.length}
+                        </span>
+                    )}
+                    {/* Attachments Badge */}
+                    {task.attachments && task.attachments.length > 0 && (
+                        <span className="badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
+                            <Paperclip size={10} /> {task.attachments.length}
+                        </span>
                     )}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -268,6 +367,6 @@ export default function TaskCard({
                     )}
                 </div>
             </div>
-        </article>
+        </motion.article>
     );
 }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Trash2, AlertTriangle } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export default function ConfirmDialog({ message, task, onConfirm, onCancel }) {
     // Keyboard handler
@@ -13,15 +14,25 @@ export default function ConfirmDialog({ message, task, onConfirm, onCancel }) {
     }, [onConfirm, onCancel]);
 
     return (
-        <div
+        <motion.div
             className="modal-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="confirm-title"
             aria-describedby="confirm-message"
         >
-            <div className="confirm-dialog">
+            <motion.div
+                className="confirm-dialog"
+                initial={{ opacity: 0, scale: 0.9, y: 15 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+            >
                 {/* Icon */}
                 <div style={{
                     width: '52px', height: '52px', borderRadius: '50%',
@@ -76,7 +87,7 @@ export default function ConfirmDialog({ message, task, onConfirm, onCancel }) {
                         Delete
                     </button>
                 </div>
-            </div>
-        </div>
+            </motion.div>
+        </motion.div>
     );
 }

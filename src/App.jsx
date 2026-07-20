@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { arrayMove } from '@dnd-kit/sortable';
+import { motion, AnimatePresence } from 'framer-motion';
 import Header from './components/Header';
 import FilterBar from './components/FilterBar';
 import TaskList from './components/TaskList';
@@ -17,6 +18,8 @@ import QuickAddBar from './components/QuickAddBar';
 import NotificationSettings from './components/NotificationSettings';
 import ThemeSelector from './components/ThemeSelector';
 import ProfileSelect from './components/ProfileSelect';
+import SmartNotes from './components/SmartNotes';
+import TaskDetailDrawer from './components/TaskDetailDrawer';
 import { ToastContainer, toast } from './components/Toast';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
@@ -25,7 +28,7 @@ import { useNotifications, DEFAULT_NOTIF_SETTINGS } from './hooks/useNotificatio
 import { useProfiles, taskKeyFor, orderKeyFor } from './hooks/useProfiles';
 import {
   createTask, updateTask, filterTasks, sortTasks,
-  spawnNextRecurrence,
+  spawnNextRecurrence, createSubtask
 } from './utils/taskHelpers';
 import { startTimer, stopTimer } from './utils/timeTracking';
 import { triggerConfetti } from './utils/confetti';
@@ -33,7 +36,7 @@ import { ORDER_KEY } from './constants';
 import { SAMPLE_TASKS } from './constants/sampleTasks';
 
 const DEFAULT_FILTERS = {
-  status: 'all', category: 'all', priority: 'all', search: '', sortBy: 'createdAt_desc',
+  status: 'all', category: 'all', priority: 'all', tag: 'all', search: '', sortBy: 'createdAt_desc',
 };
 
 /** Top-level gate: show ProfileSelect if no user is active, else show workspace. */
@@ -87,6 +90,9 @@ function WorkspaceApp({ activeProfile, profiles, onSwitchProfile, onSignOut }) {
   const [view, setView] = useState('grid');
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
+  const notesKey = `notes-${activeProfile.id}`;
+  const [notes, setNotes] = useLocalStorage(notesKey, []);
+  const [activeDetailTask, setActiveDetailTask] = useState(null);
 
   const searchRef = useRef(null);
   const importRef = useRef(null);
@@ -336,6 +342,28 @@ function WorkspaceApp({ activeProfile, profiles, onSwitchProfile, onSignOut }) {
     toast.success(`"${task.title.slice(0, 40)}" created ✨`);
   }, [setTasks, setManualOrder]);
 
+  const handleUpdateTaskDetail = useCallback((taskId, updates) => {
+    setTasks((prev) => prev.map((t) => t.id === taskId ? updateTask(t, updates) : t));
+    setActiveDetailTask((prev) => prev && prev.id === taskId ? { ...prev, ...updates } : prev);
+  }, [setTasks]);
+
+  const handleSubtaskToggle = useCallback((taskId, subtaskId) => {
+    setTasks((prev) => prev.map((t) => {
+      if (t.id !== taskId) return t;
+      const updatedSubtasks = t.subtasks.map((s) => s.id === subtaskId ? { ...s, done: !s.done } : s);
+      return updateTask(t, { subtasks: updatedSubtasks });
+    }));
+  }, [setTasks]);
+
+  const handleSubtaskAdd = useCallback((taskId, text) => {
+    setTasks((prev) => prev.map((t) => {
+      if (t.id !== taskId) return t;
+      const updatedSubtasks = [...(t.subtasks || []), createSubtask(text)];
+      return updateTask(t, { subtasks: updatedSubtasks });
+    }));
+    toast.success('Subtask added 👍');
+  }, [setTasks]);
+
   return (
     <>
       <Header
@@ -371,106 +399,133 @@ function WorkspaceApp({ activeProfile, profiles, onSwitchProfile, onSignOut }) {
       />
 
       <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px 24px 120px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '20px' }}>
-          <QuickAddBar onAdd={handleQuickAdd} />
-          <FilterBar
-            filters={filters}
-            onFiltersChange={setFilters}
-            allTasks={tasks}
-            searchRef={searchRef}
-          />
-        </div>
+        <AnimatePresence mode="wait">
+          {view === 'notes' ? (
+            <motion.div
+              key="notes"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <SmartNotes notes={notes} onSaveNotes={setNotes} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key={view}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginBottom: '20px' }}>
+                <QuickAddBar onAdd={handleQuickAdd} />
+                <FilterBar
+                  filters={filters}
+                  onFiltersChange={setFilters}
+                  allTasks={tasks}
+                  searchRef={searchRef}
+                />
+              </div>
 
-        {/* DnD hint */}
-        {isManualSort && processedTasks.length > 1 && (
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '8px 14px', marginBottom: '16px',
-            borderRadius: 'var(--radius-sm)',
-            background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)',
-          }}>
-            <span style={{ fontSize: '12px', color: 'var(--color-accent)' }}>
-              ↕ Drag the ⠿ handle on each card to reorder
-            </span>
-          </div>
-        )}
-
-        {/* Results bar */}
-        {tasks.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
-            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
-              Showing{' '}
-              <strong style={{ color: 'var(--color-text)' }}>{processedTasks.length}</strong>
-              {' '}of{' '}
-              <strong style={{ color: 'var(--color-text)' }}>{tasks.length}</strong>
-              {' '}task{tasks.length !== 1 ? 's' : ''}
-              {selectionMode && selectedIds.size > 0 && (
-                <span style={{ color: 'var(--color-accent)', marginLeft: '8px' }}>
-                  · {selectedIds.size} selected
-                </span>
-              )}
-            </p>
-            {selectionMode && processedTasks.length > 0 ? (
-              <button className="btn btn-ghost" style={{ padding: '4px 12px', fontSize: '12px' }}
-                onClick={() => {
-                  const allIds = new Set(processedTasks.map((t) => t.id));
-                  const allSelected = processedTasks.every((t) => selectedIds.has(t.id));
-                  setSelectedIds(allSelected ? new Set() : allIds);
+              {/* DnD hint */}
+              {isManualSort && processedTasks.length > 1 && (
+                <div style={{
+                  display: 'flex', alignItems: 'center', gap: '8px',
+                  padding: '8px 14px', marginBottom: '16px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)',
                 }}>
-                {processedTasks.every((t) => selectedIds.has(t.id))
-                  ? 'Deselect all'
-                  : `Select all (${processedTasks.length})`}
-              </button>
-            ) : (
-              processedTasks.length > 0 && (
-                <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                  {processedTasks.filter((t) => t.status === 'completed').length} done
-                  {' · '}{processedTasks.filter((t) => t.status === 'active').length} active
-                </p>
-              )
-            )}
-          </div>
-        )}
+                  <span style={{ fontSize: '12px', color: 'var(--color-accent)' }}>
+                    ↕ Drag the ⠿ handle on each card to reorder
+                  </span>
+                </div>
+              )}
 
-        {/* Task list / Matrix / Empty state */}
-        {emptyType ? (
-          <div style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius)' }}>
-            <EmptyState type={emptyType} onAddTask={openCreate} onClearFilters={clearFilters} />
-          </div>
-        ) : view === 'matrix' ? (
-          <MatrixView
-            tasks={processedTasks}
-            onToggle={handleToggle}
-            onEdit={openEdit}
-            onDelete={handleDeleteRequest}
-            onFocusTask={handleFocusTask}
-            onTimerToggle={handleTimerToggle}
-          />
-        ) : view === 'calendar' ? (
-          <CalendarView
-            tasks={tasks}
-            onToggle={handleToggle}
-            onEdit={openEdit}
-            onDelete={handleDeleteRequest}
-            onFocusTask={handleFocusTask}
-            onTimerToggle={handleTimerToggle}
-          />
-        ) : (
-          <TaskList
-            tasks={processedTasks}
-            onToggle={handleToggle}
-            onEdit={openEdit}
-            onDelete={handleDeleteRequest}
-            onFocusTask={handleFocusTask}
-            onTimerToggle={handleTimerToggle}
-            view={view}
-            selectionMode={selectionMode}
-            selectedIds={selectedIds}
-            onSelect={handleSelect}
-            isManualSort={isManualSort}
-            onDragEnd={handleDragEnd}
-          />
-        )}
+              {/* Results bar */}
+              {tasks.length > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
+                    Showing{' '}
+                    <strong style={{ color: 'var(--color-text)' }}>{processedTasks.length}</strong>
+                    {' '}of{' '}
+                    <strong style={{ color: 'var(--color-text)' }}>{tasks.length}</strong>
+                    {' '}task{tasks.length !== 1 ? 's' : ''}
+                    {selectionMode && selectedIds.size > 0 && (
+                      <span style={{ color: 'var(--color-accent)', marginLeft: '8px' }}>
+                        · {selectedIds.size} selected
+                      </span>
+                    )}
+                  </p>
+                  {selectionMode && processedTasks.length > 0 ? (
+                    <button className="btn btn-ghost" style={{ padding: '4px 12px', fontSize: '12px' }}
+                      onClick={() => {
+                        const allIds = new Set(processedTasks.map((t) => t.id));
+                        const allSelected = processedTasks.every((t) => selectedIds.has(t.id));
+                        setSelectedIds(allSelected ? new Set() : allIds);
+                      }}>
+                      {processedTasks.every((t) => selectedIds.has(t.id))
+                        ? 'Deselect all'
+                        : `Select all (${processedTasks.length})`}
+                    </button>
+                  ) : (
+                    processedTasks.length > 0 && (
+                      <p style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+                        {processedTasks.filter((t) => t.status === 'completed').length} done
+                        {' · '}{processedTasks.filter((t) => t.status === 'active').length} active
+                      </p>
+                    )
+                  )}
+                </div>
+              )}
+
+              {/* Task list / Matrix / Empty state */}
+              {emptyType ? (
+                <div style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius)' }}>
+                  <EmptyState type={emptyType} onAddTask={openCreate} onClearFilters={clearFilters} />
+                </div>
+              ) : view === 'matrix' ? (
+                <MatrixView
+                  tasks={processedTasks}
+                  onToggle={handleToggle}
+                  onEdit={openEdit}
+                  onDelete={handleDeleteRequest}
+                  onFocusTask={handleFocusTask}
+                  onTimerToggle={handleTimerToggle}
+                  onOpenDetail={setActiveDetailTask}
+                />
+              ) : view === 'calendar' ? (
+                <CalendarView
+                  tasks={tasks}
+                  onToggle={handleToggle}
+                  onEdit={openEdit}
+                  onDelete={handleDeleteRequest}
+                  onFocusTask={handleFocusTask}
+                  onTimerToggle={handleTimerToggle}
+                  onOpenDetail={setActiveDetailTask}
+                />
+              ) : (
+                <TaskList
+                  tasks={processedTasks}
+                  onToggle={handleToggle}
+                  onEdit={openEdit}
+                  onDelete={handleDeleteRequest}
+                  onFocusTask={handleFocusTask}
+                  onTimerToggle={handleTimerToggle}
+                  view={view}
+                  selectionMode={selectionMode}
+                  selectedIds={selectedIds}
+                  onSelect={handleSelect}
+                  isManualSort={isManualSort}
+                  onDragEnd={handleDragEnd}
+                  onSubtaskToggle={handleSubtaskToggle}
+                  onSubtaskAdd={handleSubtaskAdd}
+                  onOpenDetail={setActiveDetailTask}
+                />
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
       {/* ─── MODALS ─── */}
@@ -496,6 +551,15 @@ function WorkspaceApp({ activeProfile, profiles, onSwitchProfile, onSignOut }) {
         />
       )}
       {showThemes && <ThemeSelector currentTheme={theme} onSelect={setTheme} onClose={() => setShowThemes(false)} />}
+      
+      {/* ─── DETAIL DRAWER ─── */}
+      <TaskDetailDrawer
+        task={activeDetailTask}
+        isOpen={!!activeDetailTask}
+        onClose={() => setActiveDetailTask(null)}
+        onUpdateTask={handleUpdateTaskDetail}
+        activeProfile={activeProfile}
+      />
 
       {/* ─── FLOATING POMODORO TIMER ─── */}
       {showTimer && (
